@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="zxx">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="description" content="Sona Template" />
+    <meta name="keywords" content="Sona, unica, creative, html" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta http-equiv="X-UA-Compatible" content="ie=edge" />
+    <title>KAP APARTMENT</title>
+
+    <!-- Google Font -->
+    <link
+      href="https://fonts.googleapis.com/css?family=Lora:400,700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css?family=Cabin:400,500,600,700&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Css Styles -->
+    <link
+      rel="stylesheet"
+      href="../static/css/bootstrap.min.css"
+      type="text/css"
+    />
+    <link
+      rel="stylesheet"
+      href="../static/css/font-awesome.min.css"
+      type="text/css"
+    />
+    <link
+      rel="stylesheet"
+      href="../static/css/elegant-icons.css"
+      type="text/css"
+    />
+    <link rel="stylesheet" href="../static/css/flaticon.css" type="text/css" />
+    <link
+      rel="stylesheet"
+      href="../static/css/owl.carousel.min.css"
+      type="text/css"
+    />
+    <link
+      rel="stylesheet"
+      href="../static/css/nice-select.css"
+      type="text/css"
+    />
+    <link
+      rel="stylesheet"
+      href="../static/css/jquery-ui.min.css"
+      type="text/css"
+    />
+    <link
+      rel="stylesheet"
+      href="../static/css/magnific-popup.css"
+      type="text/css"
+    />
+    <link
+      rel="stylesheet"
+      href="../static/css/slicknav.min.css"
+      type="text/css"
+    />
+    <link rel="stylesheet" href="../static/css/style.css" type="text/css" />
+    <link
+      rel="stylesheet"
+      href="../sona-master/static/css/register-style.css"
+      type="text/css"
+    />
+  </head>
+
+  <body>
+    <!-- Page Preloder -->
+    <div id="preloder">
+      <div class="loader"></div>
+    </div>
+
+    <!-- Offcanvas Menu Section Begin -->
+    <div class="offcanvas-menu-overlay"></div>
+    <div class="canvas-open">
+      <i class="icon_menu"></i>
+    </div>
+    <div class="offcanvas-menu-wrapper">
+      <div class="canvas-close">
+        <i class="icon_close"></i>
+      </div>
+
+      <div class="header-configure-area">
+        <div class="language-option"></div>
+        <a href="/rooms" class="bk-btn">Booking Now</a>
+      </div>
+      <nav class="mainmenu mobile-menu">
+        <ul>
+          <li class="active"><a href="/">Home</a></li>
+          <li>
+            <a href="/rooms">Rooms</a>
+            
+          </li>
+          
+        </ul>
+      </nav>
+      <div id="mobile-menu-wrap"></div>
+      <div class="top-social">
+        <a href="#"><i class="fa fa-facebook"></i></a>
+        <a href="#"><i class="fa fa-twitter"></i></a>
+        <a href="#"><i class="fa fa-instagram"></i></a>
+      </div>
+      <ul class="top-widget">
+        <li><i class="fa fa-phone"></i> (66) 2555-2000</li>
+        <li><i class="fa fa-envelope"></i> khantharata@kmutnb.ac.th</li>
+      </ul>
+    </div>
+    <!-- Offcanvas Menu Section End -->
+
+    <!-- Header Section Begin -->
+    <header class="header-section">
+      <div class="container">
+        <div class="row align-items-center justify-content-between">
+          <div class="col-lg-3">
+            <div class="logo-container">
+              <div class="logo">
+                <a href="/">
+                  <img src="../static/img/logo Kab.png" alt="Logo" />
+                </a>
+              </div>
+            </div>
+          </div>
+          <div class="col-lg-9">
+            <div class="nav-menu d-flex justify-content-end">
+              <nav class="mainmenu">
+                <ul class="d-flex align-items-center">
+                  <li><a href="/rooms" class="bk-btn">Booking Now</a></li>
+                  {% if session.get('user_id') %}
+                  <li><a href="/bookings" class="bk-btn">My Booking</a></li>
+                  {% endif %}
+                </ul>
+              </nav>
+              <div class="nav-right ml-4">
+                {% if session.get('user_id') %}
+                <a href="/logout" class="login-button">
+                  <span>LOGOUT</span>
+                  <ion-icon name="log-out-outline"></ion-icon>
+                </a>
+                {% else %}
+                <a href="/register" class="login-button">
+                  <span>LOGIN</span>
+                  <ion-icon name="lock-open-outline"></ion-icon>
+                </a>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+    <!-- Header End -->
+
+    <!-- Hero Section Begin -->
+    <section class="hero-section">
+      <div class="container">
+        <div class="row">
+          <div class="col-lg-6">
+            <div class="hero-text">
+              <h1>KAB APARTMENT</h1>
+              
+              
+            </div>
+          </div>
+          
+              
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="hero-slider owl-carousel">
+        <div
+          class="hs-item set-bg"
+          data-setbg="../static/img/hero/hero-1.jpg"
+        ></div>
+        <div
+          class="hs-item set-bg"
+          data-setbg="../static/img/hero/hero-2.jpg"
+        ></div>
+        <div
+          class="hs-item set-bg"
+          data-setbg="../static/img/hero/hero-3.jpg"
+        ></div>
+      </div>
+    </section>
+    <!-- Hero Section End -->
+
+    <!-- About Us Section Begin -->
+    <section class="aboutus-section spad">
+      <div class="container">
+        <div class="row">
+          <div class="col-lg-6">
+            <div class="about-text">
+              <div class="section-title">
+                <span>About Us</span>
+                <h2>KAB APARTMENT</h2>
+              </div>
+              <p class="f-para">
+                Is a Luxury apartment complex situated near the Rama7 river.The
+                building consists of 5 floors
+              </p>
+              <p class="s-para">
+                With rooms available from floor 1 to floor 4 and amenities like
+                the KAB garden,KAB swimming pool located on the fifth floor
+              </p>
+            </div>
+          </div>
+          <div class="col-lg-6">
+            <div class="about-pic">
+              <div class="row">
+                <div class="col-sm-6">
+                  <img src="../static/img/about pic2.png" alt="" />
+                </div>
+                <div class="col-sm-6">
+                  <img src="../static/img/about pic 3.png" alt="" />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <!-- About Us Section End -->
+
+    <!-- Services Section End -->
+    <section class="services-section spad">
+      <div class="container">
+        <div class="row">
+          <div class="col-lg-12">
+            <div class="section-title">
+              <span>What We Do</span>
+              <h2>Common Area</h2>
+            </div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="col-lg-4 col-sm-6">
+            <div class="service-item">
+              <i class="flaticon-006-dumbbell"></i>
+              <h4>FITNESS</h4>
+              <p>The apartment has a fitness center available for residents.</p>
+            </div>
+          </div>
+          <div class="col-lg-4 col-sm-6">
+            <div class="service-item">
+              <i class="flaticon-029-wifi"></i>
+              <h4>FREE WIFI</h4>
+              <p>
+                Free Wi-Fi is available throughout the premises, ensuring
+                connectivity at all times.
+              </p>
+            </div>
+          </div>
+          <div class="col-lg-4 col-sm-6">
+            <div class="service-item">
+              <i class="flaticon-007-swimming-pool"></i>
+              <h4>SWIMMING POOL</h4>
+              <p>
+                The swimming pool is a serene oasis, perfect for relaxation and
+                recreation.
+              </p>
+            </div>
+          </div>
+          <div class="col-lg-4 col-sm-6">
+            <div class="service-item">
+              <i class="flaticon-024-towel"></i>
+              <h4>Laundry</h4>
+              <p>Luxurious laundry services for discerning residents.</p>
+            </div>
+          </div>
+          <div class="col-lg-4 col-sm-6">
+            <div class="service-item">
+              <i class="flaticon-044-clock-1"></i>
+              <h4>SECURITY 24 hour</h4>
+              <p>
+                Security at the condominium is robust, with round-the-clock
+                monitoring and strict access controls.
+              </p>
+            </div>
+          </div>
+          <div class="col-lg-4 col-sm-6">
+            <div class="service-item">
+              <i class="flaticon-036-parking"></i>
+              <h4>CAR PARK</h4>
+              <p>
+                The apartment provides ample parking facilities for residents
+                and guests.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <!-- Services Section End -->
+
+    <!-- Home Room Section Begin -->
+    <section class="hp-room-section">
+      <div class="container-fluid">
+        <div class="hp-room-items">
+          <div class="row">
+            <div class="col-lg-3 col-md-6">
+              <div
+                class="hp-room-item set-bg"
+                data-setbg="../static/img/room/room-b1.jpg"
+              >
+                <div class="hr-text">
+                  <h3>Studio 1-Floor</h3>
+                  <h2>10M<span>/Each</span></h2>
+                  <table>
+                    <tbody>
+                      <tr>
+                        <td class="r-o">Size:</td>
+                        <td>40 suare meters</td>
+                      </tr>
+                      <tr>
+                        <td class="r-o">2 Bathrooms:</td>
+                        <td>1 Shower+toilet and 1 Bath+toilet</td>
+                      </tr>
+                      <tr>
+                        <td class="r-o">2 Bedroom:</td>
+                        <td>King / Queen Bedroom</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                  <a href="/rooms" class="primary-btn">More Details</a>
+                </div>
+              </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+              <div
+                class="hp-room-item set-bg"
+                data-setbg="../static/img/room/room-b2.jpg"
+              >
+                <div class="hr-text">
+                  <h3>Loft 2-Floor</h3>
+                  <h2>10M<span>/Each</span></h2>
+                  <table>
+                    <tbody>
+                      <tr>
+                        <td class="r-o">Size:</td>
+                        <td>40 suare meters</td>
+                      </tr>
+                      <tr>
+                        <td class="r-o">2 Bathrooms:</td>
+                        <td>1 Shower+toilet and 1 Bath+toilet</td>
+                      </tr>
+                      <tr>
+                        <td class="r-o">2 Bedroom:</td>
+                        <td>King / Queen Bedroom</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                  <a href="/rooms" class="primary-btn">More Details</a>
+                </div>
+              </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+              <div
+                class="hp-room-item set-bg"
+                data-setbg="../static/img/room/room-b3.jpg"
+              >
+                <div class="hr-text">
+                  <h3>Loft 3-Floor</h3>
+                  <h2>10M<span>/Each</span></h2>
+                  <table>
+                    <tbody>
+                      <tr>
+                        <td class="r-o">Size:</td>
+                        <td>40 suare meters</td>
+                      </tr>
+                      <tr>
+                        <td class="r-o">2 Bathrooms:</td>
+                        <td>1 Shower+toilet and 1 Bath+toilet</td>
+                      </tr>
+                      <tr>
+                        <td class="r-o">2 Bedroom:</td>
+                        <td>King / Queen Bedroom</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                  <a href="/rooms" class="primary-btn">More Details</a>
+                </div>
+              </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+              <div
+                class="hp-room-item set-bg"
+                data-setbg="../static/img/room/room-b4.jpg"
+              >
+                <div class="hr-text">
+                  <h3>Penthouse Room 4-Floor</h3>
+                  <h2>100M<span>/Each</span></h2>
+                  <table>
+                    <tbody>
+                      <tr>
+                        <td class="r-o">Size:</td>
+                        <td>151 suare meters</td>
+                      </tr>
+                      <tr>
+                        <td class="r-o">2 Bathrooms:</td>
+                        <td>Full toilets with bath</td>
+                      </tr>
+                      <tr>
+                        <td class="r-o">3 Bedroom:</td>
+                        <td>King / Queen / 1 Single Bedroom</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                  <a href="/rooms" class="primary-btn">More Details</a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <!-- Home Room Section End -->
+
+    <!-- Testimonial Section Begin -->
+    <section class="testimonial-section spad">
+      <div class="container">
+        <div class="row">
+          <div class="col-lg-12">
+            <div class="section-title">
+              
+              <h2>LET'S JOIN US</h2>
+            </div>
+          </div>
+        </div>
+        
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <!-- Testimonial Section End -->
+
+    <!-- Footer Section Begin -->
+    <footer class="footer-section">
+      <div class="container">
+          <div class="footer-logo">
+              <a href="#">
+                  <img src="../static/img/kabap.png" alt="Footer Logo">
+              </a>
+          </div>
+      </div>
+  </footer>
+    <!-- Footer Section End -->
+
+    <!-- Search model Begin -->
+    <div class="search-model">
+      <div class="h-100 d-flex align-items-center justify-content-center">
+        <div class="search-close-switch"><i class="icon_close"></i></div>
+        <form class="search-model-form">
+          <input type="text" id="search-input" placeholder="Search here....." />
+        </form>
+      </div>
+    </div>
+    <!-- Search model end -->
+
+    <!-- Js Plugins -->
+    <script src="../static/js/jquery-3.3.1.min.js"></script>
+    <script src="../static/js/bootstrap.min.js"></script>
+    <script src="../static/js/jquery.magnific-popup.min.js"></script>
+    <script src="../static/js/jquery.nice-select.min.js"></script>
+    <script src="../static/js/jquery-ui.min.js"></script>
+    <script src="../static/js/jquery.slicknav.js"></script>
+    <script src="../static/js/owl.carousel.min.js"></script>
+    <script src="../static/js/main.js"></script>
+    <script src="../sona-master/static/js/register.js"></script>
+    <script
+      type="module"
+      src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.esm.js"
+    ></script>
+    <script
+      nomodule
+      src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.js"
+    ></script>
+  </body>
+</html>

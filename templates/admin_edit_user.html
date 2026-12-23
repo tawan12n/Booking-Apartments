@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <title>admin</title>
+  </head>
+  <body>
+    <div
+      class="max-w-2xl mx-auto bg-white shadow-md rounded-lg overflow-hidden"
+    >
+      <div class="px-6 py-4 bg-gradient-to-r from-blue-500 to-indigo-600">
+        <h1 class="text-2xl font-bold text-white">แก้ไขผู้ใช้</h1>
+      </div>
+
+      <form method="POST" action="" class="px-6 py-4 space-y-6">
+        <div class="space-y-4">
+          <div>
+            <label
+              for="username"
+              class="block text-sm font-medium text-gray-700"
+              >ชื่อผู้ใช้</label
+            >
+            <div class="mt-1 relative rounded-md shadow-sm">
+              <div
+                class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none"
+              >
+                <i class="fas fa-user text-gray-400"></i>
+              </div>
+              <input
+                type="text"
+                name="username"
+                id="username"
+                value="{{ user[2] }}"
+                required
+                class="block w-full pl-10 pr-3 py-2 border border-gray-300 rounded-md leading-5 bg-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label for="email" class="block text-sm font-medium text-gray-700"
+              >อีเมล</label
+            >
+            <div class="mt-1 relative rounded-md shadow-sm">
+              <div
+                class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none"
+              >
+                <i class="fas fa-envelope text-gray-400"></i>
+              </div>
+              <input
+                type="email"
+                name="email"
+                id="email"
+                value="{{ user[1] }}"
+                required
+                class="block w-full pl-10 pr-3 py-2 border border-gray-300 rounded-md leading-5 bg-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+              />
+            </div>
+          </div>
+
+         
+          <div class="flex items-center">
+            <input type="checkbox" name="is_admin" id="is_admin" {% if user[3]
+            == 1 %}checked{% endif %} class="h-4 w-4 text-blue-600
+            focus:ring-blue-500 border-gray-300 rounded" >
+            <label for="is_admin" class="ml-2 block text-sm text-gray-900">
+              ให้เป็นผู้ดูแลระบบ
+            </label>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between pt-4">
+          <button
+            type="submit"
+            class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+          >
+            <i class="fas fa-save mr-2"></i>
+            บันทึก
+          </button>
+          <a
+            href="{{ url_for('admin_dashboard') }}"
+            class="inline-flex items-center px-4 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+          >
+            <i class="fas fa-times mr-2"></i>
+            ยกเลิก
+          </a>
+        </div>
+      </form>
+    </div>
+
+    <script>
+      // Add some interactivity with Alpine.js
+      function userForm() {
+        return {
+          username: '{{ user[1] }}',
+          email: '{{ user[2] }}',
+          isAdmin: {{ 'true' if user[3] == 1 else 'false' }},
+
+          validateForm() {
+            if (!this.username || !this.email) {
+              alert('กรุณากรอกข้อมูลให้ครบถ้วน');
+              return false;
+            }
+            return true;
+          }
+        }
+      }
+    </script>
+  </body>
+</html>

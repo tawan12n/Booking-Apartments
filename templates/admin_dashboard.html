@@ -1,0 +1,378 @@
+{% extends "base.html" %} {% block title %}หน้าผู้ดูแลระบบ - ระบบจองห้องพัก{%
+endblock %} {% block content %}
+<div class="py-12 bg-gray-100 min-h-screen">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <h1 class="text-3xl font-extrabold text-gray-900 mb-8 text-center">
+      Admin
+    </h1>
+
+    <div class="bg-white shadow-xl rounded-lg overflow-hidden mb-8">
+      <div class="p-6 bg-indigo-600">
+        <h2 class="text-2xl font-semibold text-white">ALL Booking</h2>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full">
+          <thead>
+            <tr class="bg-gray-50">
+              <th
+                class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+              >
+                Name
+              </th>
+              <th
+                class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+              >
+                Date
+              </th>
+              <th
+                class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+              >
+                Type Room
+              </th>
+              <th
+                class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+              >
+                Room ID
+              </th>
+              <th
+                class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+              >
+                Address
+              </th>
+              <th
+                class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+              >
+                Phone
+              </th>
+              <th
+                class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+              >
+                Status
+              </th>
+              <!-- New Status Column -->
+              <th
+                class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+              >
+                Perform
+              </th>
+            </tr>
+          </thead>
+          <tbody class="bg-white divide-y divide-gray-200">
+            {% for booking in bookings %}
+            <tr class="hover:bg-gray-50 transition-colors duration-200">
+              <td
+                class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900"
+              >
+                {{ booking[3] }} {{ booking[4] }}
+              </td>
+              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                {{ booking[7] }} เวลา {{ booking[8] }}
+              </td>
+              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                {% for room in rooms %} {% if room[0] == booking[2] %} {{
+                room[1] }} {% endif %} {% endfor %}
+              </td>
+              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                {% for room in rooms %} {% if room[0] == booking[2] %} {{
+                room[2] }} {% endif %} {% endfor %}
+              </td>
+              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                {{ booking[6] }}
+              </td>
+              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                {{ booking[12] }}
+              </td>
+              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                {{ booking[6] }}
+              </td>
+              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                <form
+                  action="{{ url_for('toggle_status', booking_id=booking[0]) }}"
+                  method="POST"
+                >
+                  <button
+                    type="submit"
+                    class="text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 rounded-lg px-4 py-2"
+                  >
+                    {% if booking[11] == 'available' %} จอง {% else %}
+                    ยกเลิกการจอง {% endif %}
+                  </button>
+                </form>
+              </td>
+
+              <!-- Status Button -->
+              <!-- New Status Column Data -->
+              <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                <a
+                  href="{{ url_for('admin_edit_booking', booking_id=booking[0]) }}"
+                  class="text-indigo-600 hover:text-indigo-900 mr-4"
+                  >Edit</a
+                >
+                <a
+                  href="{{ url_for('admin_delete_booking', booking_id=booking[0]) }}"
+                  class="text-red-600 hover:text-red-900"
+                  onclick="return confirm('คุณแน่ใจหรือไม่ที่จะลบการจองนี้?')"
+                  >Delete</a
+                >
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="bg-white shadow-xl rounded-lg overflow-hidden">
+      <div class="p-6 bg-indigo-600">
+        <h2 class="text-2xl font-semibold text-white">Manage User</h2>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full">
+          <thead>
+            <tr class="bg-gray-50">
+              <th
+                class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+              >
+                Name
+              </th>
+              <th
+                class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+              >
+                Email
+              </th>
+
+              <th
+                class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+              >
+                Status
+              </th>
+              <th
+                class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+              >
+                perform
+              </th>
+            </tr>
+          </thead>
+          <tbody class="bg-white divide-y divide-gray-200">
+            {% for user in users %}
+            <tr class="hover:bg-gray-50 transition-colors duration-200">
+              <td
+                class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900"
+              >
+                {{ user[2] }}
+              </td>
+              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                {{ user[1] }}
+              </td>
+
+              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                <span
+                  class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full {{ 'bg-green-100 text-green-800' if user[3] else 'bg-gray-100 text-gray-800' }}"
+                >
+                  {{ "ผู้ดูแลระบบ" if user[4] else "ผู้ใช้ทั่วไป" }}
+                </span>
+              </td>
+              <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                <a
+                  href="{{ url_for('admin_edit_user', user_id=user[0]) }}"
+                  class="text-indigo-600 hover:text-indigo-900 mr-4"
+                  >Edit</a
+                >
+                <a
+                  href="{{ url_for('admin_delete_user', user_id=user[0]) }}"
+                  class="text-red-600 hover:text-red-900"
+                  onclick="return confirm('คุณแน่ใจหรือไม่ที่จะลบผู้ใช้นี้?')"
+                  >Delete</a
+                >
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="bg-white shadow-xl rounded-lg overflow-hidden mt-5">
+      <div class="p-6 bg-indigo-600">
+        <h2 class="text-2xl font-semibold text-white">All Room</h2>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full">
+          <thead>
+            <tr class="bg-gray-50">
+              <th
+                class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+              >
+                Type Room
+              </th>
+              <th
+                class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+              >
+                Room ID
+              </th>
+              <th
+                class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+              >
+                Room Detail
+              </th>
+              <th
+                class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+              >
+                Picture
+              </th>
+              <th
+                class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+              >
+                Status
+              </th>
+              <th
+                class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+              >
+                Perform
+              </th>
+            </tr>
+          </thead>
+          <tbody class="bg-white divide-y divide-gray-200">
+            {% for room in rooms %}
+            <tr class="hover:bg-gray-50 transition-colors duration-200">
+              <td
+                class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900"
+              >
+                {{ room[1] }}
+                <!-- ประเภทห้อง -->
+              </td>
+              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                {{ room[2] }}
+                <!-- หมายเลขห้อง -->
+              </td>
+              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                {{ room[4] }}
+                <!-- รายละเอียด -->
+              </td>
+              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                <img
+                  src="{{ room[3] }}"
+                  alt="{{ room[3] }}"
+                  class="w-16 h-16 object-cover rounded"
+                />
+                <!-- รูปภาพ -->
+              </td>
+              <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                <form
+                  action="{{ url_for('toggle_room_status', room_id=room[0]) }}"
+                  method="POST"
+                >
+                  <button
+                    type="submit"
+                    class="text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 rounded-lg px-4 py-2"
+                  >
+                    {% if room[6]|int > 0 %} ยกเลิกการจอง {% else %} จอง {%
+                    endif %}
+                  </button>
+                </form>
+              </td>
+
+              <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                <a
+                  href="{{ url_for('admin_edit_room', room_id=room[0]) }}"
+                  class="text-indigo-600 hover:text-indigo-900 mr-4"
+                  >Edit</a
+                >
+                <a
+                  href="{{ url_for('admin_delete_room', room_id=room[0]) }}"
+                  class="text-red-600 hover:text-red-900"
+                  onclick="return confirm('คุณแน่ใจหรือไม่ที่จะลบห้องนี้?')"
+                  >Dellete</a
+                >
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="container mx-auto p-6">
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+    <div
+      class="bg-white p-6 rounded-lg shadow-lg hover:shadow-2xl transition-shadow duration-300"
+    >
+      <h2 class="text-xl font-semibold text-indigo-600 mb-4">
+        สถิติการจองรายสัปดาห์
+      </h2>
+      <!-- เพิ่มกราฟหรือข้อมูลสถิติที่นี่ -->
+      <p class="text-gray-600">แสดงข้อมูลการจองประจำสัปดาห์ที่นี่</p>
+    </div>
+    <div
+      class="bg-white p-6 rounded-lg shadow-lg hover:shadow-2xl transition-shadow duration-300"
+    >
+      <h2 class="text-xl font-semibold text-indigo-600 mb-4">
+        สถิติการจองรายเดือน
+      </h2>
+      <!-- เพิ่มกราฟหรือข้อมูลสถิติที่นี่ -->
+      <p class="text-gray-600">แสดงข้อมูลการจองประจำเดือนที่นี่</p>
+    </div>
+    <div
+      class="bg-white p-6 rounded-lg shadow-lg hover:shadow-2xl transition-shadow duration-300"
+    >
+      <h2 class="text-xl font-semibold text-indigo-600 mb-4">
+        สถิติการจองรายไตรมาส
+      </h2>
+      <!-- เพิ่มกราฟหรือข้อมูลสถิติที่นี่ -->
+      <p class="text-gray-600">แสดงข้อมูลการจองประจำไตรมาสที่นี่</p>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
+
+<!--
+    
+    <div>
+      <h2 class="text-xl font-semibold mb-4">อัปเดตรูปภาพห้อง</h2>
+      <form
+        action="{{ url_for('admin_update_room_image') }}"
+        method="POST"
+        enctype="multipart/form-data"
+        class="mb-4"
+      >
+        <div class="mb-4">
+          <label for="room_type" class="block text-gray-700 text-sm font-bold mb-2"
+            >ประเภทห้อง</label
+          >
+          <select
+            id="room_type"
+            name="room_type"
+            required
+            class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
+          >
+            <option value="">เลือกประเภทห้อง</option>
+            <option value="standard">ห้องมาตรฐาน</option>
+            <option value="deluxe">ห้องดีลักซ์</option>
+            <option value="suite">ห้องสวีท</option>
+          </select>
+        </div>
+        <div class="mb-4">
+          <label for="room_image" class="block text-gray-700 text-sm font-bold mb-2"
+            >รูปภาพห้อง</label
+          >
+          <input
+            type="file"
+            id="room_image"
+            name="room_image"
+            accept="image/*"
+            required
+            class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
+          />
+        </div>
+        <button
+          type="submit"
+          class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline"
+        >
+          อัปเดตรูปภาพ
+        </button>
+      </form>
+    </div>
+    -->

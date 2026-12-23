@@ -1,0 +1,137 @@
+{% extends "base.html" %} {% block title %}เพิ่มห้อง - ระบบจองห้องพัก{% endblock
+  %} {% block content %}
+  <div class="max-w-2xl mx-auto bg-white shadow-md rounded-lg overflow-hidden">
+    <div class="px-6 py-4 bg-gradient-to-r from-blue-500 to-indigo-600">
+      <h1 class="text-2xl font-bold text-white">เพิ่มห้อง</h1>
+    </div>
+  
+    <form
+      method="POST"
+      action=""
+      class="px-6 py-4 space-y-6"
+      enctype="multipart/form-data"
+    >
+      <div class="space-y-4">
+        <div>
+          <label for="room_type" class="block text-sm font-medium text-gray-700"
+            >ประเภทห้อง</label
+          >
+          <input
+            type="text"
+            name="room_type"
+            id="room_type"
+            required
+            class="block w-full mt-1 border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500"
+            placeholder="ประเภทห้อง เช่น ห้องมาตรฐาน, ห้องดีลักซ์"
+            value="{{ room[1] }}"
+          />
+        </div>
+  
+        <div>
+          <label for="room_number" class="block text-sm font-medium text-gray-700"
+            >หมายเลขห้อง</label
+          >
+          <input
+            type="text"
+            name="room_number"
+            id="room_number"
+            required
+            class="block w-full mt-1 border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500"
+            placeholder="หมายเลขห้อง"
+            value="{{ room[2] }}"
+          />
+        </div>
+  
+        <div>
+          <label for="image_url" class="block text-sm font-medium text-gray-700"
+            >รูปภาพห้อง</label
+          >
+  
+          <!-- Display the old image -->
+          {% if room[3] %}
+          <div class="mb-4">
+            <img
+              src="../../{{ room[3] }}"
+              alt="Room Image"
+              class="h-32 w-32 object-cover"
+            />
+            <p class="text-sm text-gray-500">รูปภาพปัจจุบัน</p>
+          </div>
+          {% endif %}
+  
+          <!-- File input for new image -->
+          <input
+            type="file"
+            name="image_url"
+            id="image_url"
+            accept="image/*"
+            class="block w-full mt-1 border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500"
+          />
+        </div>
+  
+        <div>
+          <label for="description" class="block text-sm font-medium text-gray-700"
+            >รายละเอียดห้อง</label
+          >
+          <textarea
+            name="description"
+            id="description"
+            rows="4"
+            required
+            class="block w-full mt-1 border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500"
+            placeholder="รายละเอียดห้อง เช่น ขนาด, สิ่งอำนวยความสะดวก"
+          >
+  {{ room[4] }}</textarea
+          >
+        </div>
+  
+        <div>
+          <label for="price" class="block text-sm font-medium text-gray-700"
+            >ราคา</label
+          >
+          <input
+            type="number"
+            name="price"
+            id="price"
+            required
+            class="block w-full mt-1 border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500"
+            placeholder="ราคา ห้องต่อคืน"
+            value="{{ room[5] }}"
+          />
+        </div>
+  
+        <div class="flex items-center">
+          <input
+            type="checkbox"
+            name="status"
+            id="status"
+            value="Available"
+            checked
+            class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
+          />
+          <label for="status" class="ml-2 block text-sm text-gray-900"
+            >ห้องว่าง</label
+          >
+        </div>
+      </div>
+  
+      <div class="flex items-center justify-between pt-4">
+        <button
+          type="submit"
+          class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+        >
+          <i class="fas fa-save mr-2"></i>
+          บันทึก
+        </button>
+        <a
+          href="{{ url_for('admin_dashboard') }}"
+          class="inline-flex items-center px-4 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+        >
+          <i class="fas fa-times mr-2"></i>
+          ยกเลิก
+        </a>
+      </div>
+    </form>
+  </div>
+  {% endblock %}
+  

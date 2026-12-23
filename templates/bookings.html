@@ -1,0 +1,60 @@
+{% extends "base.html" %} {% block title %}การจองของฉัน - ระบบจองห้องพัก{%
+endblock %} {% block content %}
+<h1 class="text-2xl font-bold mb-6">การจองของฉัน</h1>
+<div class="overflow-x-auto">
+  <table class="min-w-full bg-white">
+    <thead>
+      <tr>
+        <th
+          class="px-6 py-3 border-b-2 border-gray-300 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider"
+        >
+          วันที่จอง
+        </th>
+        <th
+          class="px-6 py-3 border-b-2 border-gray-300 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider"
+        >
+          ประเภทห้อง
+        </th>
+        <th
+          class="px-6 py-3 border-b-2 border-gray-300 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider"
+        >
+          เลขห้อง
+        </th>
+        <th
+          class="px-6 py-3 border-b-2 border-gray-300 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider"
+        >
+          การดำเนินการ
+        </th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for booking in bookings %}
+      <tr>
+        <td class="px-6 py-4 whitespace-no-wrap border-b border-gray-500">
+          {{ booking.booking_date}} {{ booking.booking_time }} น.
+        </td>
+        <td class="px-6 py-4 whitespace-no-wrap border-b border-gray-500">
+          {{ booking.room_type }}
+        </td>
+        <td class="px-6 py-4 whitespace-no-wrap border-b border-gray-500">
+          {{ booking.room_number }}
+        </td>
+        <td class="px-6 py-4 whitespace-no-wrap border-b border-gray-500">
+          <a
+            href="{{ url_for('edit_booking', booking_id=booking.id) }}"
+            class="text-blue-600 hover:text-blue-900 mr-4"
+            >แก้ไข</a
+          >
+          <a
+            href="{{ url_for('delete_booking', booking_id=booking.id) }}"
+            class="text-red-600 hover:text-red-900"
+            onclick="return confirm('คุณแน่ใจหรือไม่ที่จะลบการจองนี้?')"
+            >ลบ</a
+          >
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %} 

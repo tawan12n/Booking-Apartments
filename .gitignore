@@ -1,0 +1,15 @@
+# Databases (contain user accounts and booking details)
+*.db
+*.sqlite
+*.sqlite3
+*.db-journal
+
+# Python
+__pycache__/
+*.pyc
+venv/
+.venv/
+
+# Secrets / local settings
+.env
+.vscode/

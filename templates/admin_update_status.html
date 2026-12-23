@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+
+{% block title %}
+อัพเดตสถานะห้อง
+{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <h2>อัพเดตสถานะห้อง</h2>
+    <form method="POST" action="{{ url_for('update_room_status', room_id=room.id) }}">
+        {{ form.hidden_tag() }}
+        
+        <div class="form-group">
+            <label for="room_name">ชื่อห้อง:</label>
+            <input type="text" class="form-control" id="room_name" name="room_name" value="{{ room.name }}" readonly>
+        </div>
+
+        <div class="form-group">
+            <label for="current_status">สถานะปัจจุบัน:</label>
+            <input type="text" class="form-control" id="current_status" name="current_status" value="{{ room.status }}" readonly>
+        </div>
+
+        <div class="form-group">
+            <label for="new_status">สถานะใหม่:</label>
+            <select class="form-control" id="new_status" name="new_status" required>
+                <option value="available" {% if room.status == 'available' %}selected{% endif %}>Available</option>
+                <option value="booked" {% if room.status == 'booked' %}selected{% endif %}>Booked</option>
+            </select>
+        </div>
+
+        <button type="submit" class="btn btn-primary">อัพเดตสถานะ</button>
+    </form>
+</div>
+{% endblock %}
