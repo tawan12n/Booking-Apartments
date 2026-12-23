@@ -1,0 +1,54 @@
+{% extends "base.html" %} {% block title %}แก้ไขการจอง - ระบบจองห้องพัก{%
+endblock %} {% block content %}
+<h1 class="text-2xl font-bold mb-6">แก้ไขการจอง</h1>
+
+<p class="mb-4 text-gray-700">
+  ผู้จอง: {{ booking.first_name }} {{ booking.last_name }} ({{ booking.email }})
+</p>
+
+<form method="POST" class="mb-6">
+  <div class="mb-4">
+    <label for="room_id" class="block text-sm font-medium text-gray-700">ห้อง</label>
+    <select name="room_id" id="room_id" required class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm focus:ring focus:ring-blue-500 focus:border-blue-500">
+      {% for room in rooms %} {% if room[3] == 'Available' or room[0] == booking.room_id %}
+      <option value="{{ room[0] }}" {% if room[0] == booking.room_id %}selected{% endif %}>{{ room[2] }} - {{ room[1] }}</option>
+      {% endif %} {% endfor %}
+    </select>
+  </div>
+
+  <div class="mb-4">
+    <label for="booking_date" class="block text-sm font-medium text-gray-700">วันที่จอง</label>
+    <input type="date" name="booking_date" id="booking_date" value="{{ booking.booking_date }}" required class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm focus:ring focus:ring-blue-500 focus:border-blue-500" />
+  </div>
+
+  <div class="mb-4">
+    <label for="booking_time" class="block text-sm font-medium text-gray-700">เวลา</label>
+    <select
+      name="booking_time"
+      id="booking_time"
+      required
+      class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm focus:ring focus:ring-blue-500 focus:border-blue-500"
+    >
+      {% if booking.booking_time not in time_slots %}
+      <option value="{{ booking.booking_time }}" selected>{{ booking.booking_time }}</option>
+      {% endif %} {% for slot in time_slots %}
+      <option value="{{ slot }}" {% if slot == booking.booking_time %}selected{% endif %}>{{ slot }}</option>
+      {% endfor %}
+    </select>
+  </div>
+
+  <div class="mb-4">
+    <label for="status" class="block text-sm font-medium text-gray-700">สถานะ</label>
+    <select name="status" id="status" required class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm focus:ring focus:ring-blue-500 focus:border-blue-500">
+      <option value="available" {% if booking.status != 'booked' %}selected{% endif %}>รอยืนยัน</option>
+      <option value="booked" {% if booking.status == 'booked' %}selected{% endif %}>จองแล้ว</option>
+    </select>
+  </div>
+
+  <div>
+    <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded-md">บันทึกการแก้ไข</button>
+    <a href="{{ url_for('admin_dashboard') }}" class="ml-4 text-gray-500">ยกเลิก</a>
+  </div>
+</form>
+
+{% endblock %}

@@ -25,14 +25,18 @@ endblock %} {% block content %}
     <label for="booking_time" class="block text-sm font-medium text-gray-700"
       >เวลา</label
     >
-    <input
-      type="time"
+    <select
       name="booking_time"
       id="booking_time"
-      value="{{ booking.booking_time }}"
       required
       class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm focus:ring focus:ring-blue-500 focus:border-blue-500"
-    />
+    >
+      {% if booking.booking_time not in time_slots %}
+      <option value="{{ booking.booking_time }}" selected>{{ booking.booking_time }}</option>
+      {% endif %} {% for slot in time_slots %}
+      <option value="{{ slot }}" {% if slot == booking.booking_time %}selected{% endif %}>{{ slot }}</option>
+      {% endfor %}
+    </select>
   </div>
 
   <div class="mb-4">
@@ -44,7 +48,7 @@ endblock %} {% block content %}
       name="room_type"
       id="room_type"
       value="{{ booking.room_type }}"
-      required
+      readonly
       class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm focus:ring focus:ring-blue-500 focus:border-blue-500"
       placeholder="กรอกประเภทห้อง"
     />
@@ -59,7 +63,7 @@ endblock %} {% block content %}
       name="room_number"
       id="room_number"
       value="{{ booking.room_number }}"
-      required
+      readonly
       class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm focus:ring focus:ring-blue-500 focus:border-blue-500"
     />
   </div>

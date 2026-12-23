@@ -12,4 +12,5 @@ venv/
 
 # Secrets / local settings
 .env
+.secret_key
 .vscode/

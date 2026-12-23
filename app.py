@@ -2,10 +2,30 @@ from flask import Flask, render_template, request, redirect, url_for, flash , js
 from flask_login import LoginManager, UserMixin, login_user, login_required, logout_user, current_user
 from werkzeug.security import generate_password_hash, check_password_hash
 import sqlite3
+from werkzeug.utils import secure_filename
 from datetime import datetime
+from functools import wraps
 import os
+import secrets
+import uuid
 app = Flask(__name__)
-app.config['SECRET_KEY'] = 'your_secret_key'
+
+
+def load_secret_key():
+    # ใช้ค่าจาก environment ก่อน ถ้าไม่มีจะสุ่มแล้วเก็บในไฟล์ .secret_key (ห้าม commit ไฟล์นี้)
+    key = os.environ.get('SECRET_KEY')
+    if key:
+        return key
+    path = os.path.join(app.root_path, '.secret_key')
+    if not os.path.exists(path):
+        with open(path, 'w') as f:
+            f.write(secrets.token_hex(32))
+    with open(path) as f:
+        return f.read().strip()
+
+
+app.config['SECRET_KEY'] = load_secret_key()
+app.config['SESSION_COOKIE_SAMESITE'] = 'Lax'  # กันเว็บอื่นส่งฟอร์มแทนผู้ใช้ที่ล็อกอินอยู่
 login_manager = LoginManager(app)
 login_manager.login_view = 'login'
 
@@ -28,13 +48,82 @@ def load_user(user_id):
         return user
     return None
 
+TIME_SLOTS = [
+    '7:00 AM - 9:00 AM',
+    '9:00 AM - 11:00 AM',
+    '11:00 AM - 1:00 PM',
+    '1:00 PM - 3:00 PM',
+    '3:00 PM - 5:00 PM',
+    '5:00 PM - 7:00 PM',
+]
+IMAGE_EXTENSIONS = {'.png', '.jpg', '.jpeg', '.gif', '.webp'}
+
+
+def admin_required(view):
+    # ต้องล็อกอิน และต้องเป็น admin
+    @wraps(view)
+    @login_required
+    def wrapper(*args, **kwargs):
+        if not current_user.is_admin:
+            return redirect(url_for('home'))
+        return view(*args, **kwargs)
+    return wrapper
+
+
+def parse_date(value):
+    # รับทั้งแบบปฏิทินหน้าเว็บ (25 December, 2026) และ 2026-12-25 แล้วคืนเป็น 2026-12-25
+    for fmt in ('%Y-%m-%d', '%d %B, %Y'):
+        try:
+            return datetime.strptime((value or '').strip(), fmt).strftime('%Y-%m-%d')
+        except ValueError:
+            pass
+    return None
+
+
+def slot_taken(cur, room_id, booking_date, booking_time, exclude_id=None):
+    # มีการจองอื่นในห้อง วันที่ และเวลาเดียวกันแล้วหรือไม่
+    cur.execute('''SELECT 1 FROM bookings
+                   WHERE room_id = ? AND booking_date = ? AND booking_time = ? AND id IS NOT ?''',
+                (room_id, booking_date, booking_time, exclude_id))
+    return cur.fetchone() is not None
+
+
+def release_room(cur, room_id):
+    # คืนสถานะห้องเป็นว่าง ถ้าไม่มีการจองอื่นที่ยืนยันแล้วค้างอยู่
+    cur.execute('''UPDATE room SET status = 'Available' WHERE id = ?
+                   AND NOT EXISTS (SELECT 1 FROM bookings WHERE room_id = ? AND status = 'booked')''',
+                (room_id, room_id))
+
+
+def remove_booking(cur, booking_id):
+    cur.execute('SELECT room_id, status FROM bookings WHERE id = ?', (booking_id,))
+    booking = cur.fetchone()
+    cur.execute('DELETE FROM bookings WHERE id = ?', (booking_id,))
+    if booking and booking[1] == 'booked':
+        release_room(cur, booking[0])
+
+
+def save_room_image(image):
+    # ตั้งชื่อไฟล์ใหม่เสมอ กันการเขียนออกนอกโฟลเดอร์และกันทับไฟล์เดิม
+    ext = os.path.splitext(image.filename)[1].lower()
+    if ext not in IMAGE_EXTENSIONS:
+        raise ValueError('รองรับเฉพาะไฟล์รูป png, jpg, jpeg, gif, webp')
+    stem = os.path.splitext(secure_filename(image.filename))[0][:50] or 'room'
+    filename = f'{stem}-{uuid.uuid4().hex[:8]}{ext}'
+    image.save(os.path.join(app.static_folder, 'images', filename))
+    return f'static/images/{filename}'
+
+
 @app.route('/')
 def home():
     return render_template('index.html')
 
 
-@app.route('/login', methods=['POST'])
+@app.route('/login', methods=['GET', 'POST'])
 def login():
+    if request.method == 'GET':
+        return render_template('register.html')
+
     username = request.form.get('username')
     password = request.form.get('password')
 
@@ -47,13 +136,11 @@ def login():
     user_data = cur.fetchone()
     conn.close()
 
-    print(user_data)  # ตรวจสอบว่าข้อมูลที่ได้ถูกต้อง
-
-    if user_data and check_password_hash(user_data[3], password):
+    if user_data and check_password_hash(user_data[3], password or ''):
         user = User()
         user.id = user_data[0]
-        user.username = user_data[1]
-        user.is_admin = user_data[3]  # ตรวจสอบว่าตรงนี้เก็บค่าบทบาทผู้ใช้ถูกต้อง
+        user.username = user_data[2]
+        user.is_admin = user_data[4]
 
         session['user_id'] = user.id
 
@@ -130,7 +217,7 @@ def rooms():
 
 
 @app.route('/toggle_status/<int:booking_id>', methods=['POST'])
-@login_required
+@admin_required
 def toggle_status(booking_id):
     conn = sqlite3.connect('database.db')
     cur = conn.cursor()
@@ -151,7 +238,7 @@ def toggle_status(booking_id):
         else:
             # Cancel the booking
             cur.execute("UPDATE bookings SET status = 'available' WHERE id = ?", (booking_id,))
-            cur.execute("UPDATE room SET status = 'Available' WHERE id = ?", (room_id,))
+            release_room(cur, room_id)
             flash('Booking canceled successfully!', 'success')
         
         conn.commit()
@@ -166,6 +253,7 @@ def toggle_status(booking_id):
 
 
 @app.route('/toggle_room_status/<int:room_id>', methods=['POST'])
+@admin_required
 def toggle_room_status(room_id):
     conn = sqlite3.connect('database.db')
     cursor = conn.cursor()
@@ -207,8 +295,6 @@ def register():
         username = request.form.get('username')
         password = request.form.get('password')
         
-        print(f'Email: {email}, Username: {username}, Password: {password}')
-
         # Check if any fields are empty
         if not email or not username or not password:
             flash('All fields are required!', 'danger')
@@ -259,51 +345,51 @@ def room_detail(id):
     cur.execute('SELECT * FROM room WHERE id = ?', (id,))
     room = cur.fetchone()
     conn.close()
-    
-    if room:
-        print(f"Debug: Image filename is {room[3]}")  # เพิ่มบรรทัดนี้
-        full_image_path = os.path.join(app.static_folder, 'images', room[3])
-        print(f"Debug: Full image path is {full_image_path}")  # เพิ่มบรรทัดนี้
-        if os.path.exists(full_image_path):
-            print("Debug: Image file exists")
-        else:
-            print("Debug: Image file does not exist")
-    else:
-        print("Debug: Room not found")
-    
-    return render_template('room_detail.html', room=room)
 
-
-
+    return render_template('room_detail.html', room=room, time_slots=TIME_SLOTS)
 
 
 @app.route('/book_date_time', methods=['POST'])
 @login_required
 def book_date_time():
-    room_id = request.form.get('room_id')
-    booking_date = request.form.get('booking_date')
+    room_id = request.form.get('room_id', type=int)
+    booking_date = parse_date(request.form.get('booking_date'))
     booking_time = request.form.get('booking_time')
+
+    with sqlite3.connect('database.db') as conn:
+        cur = conn.cursor()
+        cur.execute('SELECT room_number, status FROM room WHERE id = ?', (room_id,))
+        room = cur.fetchone()
+
+        if room is None:
+            return redirect(url_for('rooms'))
+
+        error = None
+        if not booking_date or booking_date < datetime.now().strftime('%Y-%m-%d'):
+            error = 'กรุณาเลือกวันที่ให้ถูกต้อง'
+        elif booking_time not in TIME_SLOTS:
+            error = 'กรุณาเลือกเวลาให้ถูกต้อง'
+        elif room[1] != 'Available':
+            error = 'ห้องนี้ไม่ว่างแล้ว'
+        elif slot_taken(cur, room_id, booking_date, booking_time):
+            error = 'ห้องนี้ถูกจองในวันและเวลานี้แล้ว กรุณาเลือกเวลาอื่น'
+
+    if error:
+        flash(error, 'danger')
+        return redirect(url_for('room_detail', id=room_id))
 
     # Store the step 1 details in the session
     session['room_id'] = room_id
     session['booking_date'] = booking_date
     session['booking_time'] = booking_time
-    
-    # Fetch the room number from the database using room_id
-    with sqlite3.connect('database.db') as conn:
-        cur = conn.cursor()
-        cur.execute('SELECT room_number FROM room WHERE id = ?', (room_id,))
-        room = cur.fetchone()
-        room_number = room[0] if room else None  # Get the room number if exists
 
     # Render the template with the room number and booking details
-    return render_template('book.html', 
-                           room_number=room_number, 
-                           booking_date=booking_date, 
-                           booking_time=booking_time)
+    return render_template('book.html',
+                           room_number=room[0],
+                           booking_date=booking_date,
+                           booking_time=booking_time,
+                           user_email=current_user.email)
 
-
-    
 
 @app.route('/book', methods=['GET', 'POST'])
 @login_required
@@ -312,9 +398,25 @@ def book():
     room_id = session.get('room_id')
     booking_date = session.get('booking_date')
     booking_time = session.get('booking_time')
-    user_email = current_user.email  # Assuming `current_user` is available
+    user_email = current_user.email
 
-    if request.method == 'POST':
+    # ต้องเลือกห้อง วันที่ และเวลามาก่อน
+    if not room_id or not booking_date or not booking_time:
+        return redirect(url_for('rooms'))
+
+    conn = sqlite3.connect('database.db', timeout=10, isolation_level=None)
+    try:
+        cur = conn.cursor()
+        cur.execute('SELECT room_number FROM room WHERE id = ?', (room_id,))
+        room = cur.fetchone()
+
+        if request.method == 'GET':
+            return render_template('book.html',
+                                   room_number=room[0] if room else None,
+                                   booking_date=booking_date,
+                                   booking_time=booking_time,
+                                   user_email=user_email)
+
         first_name = request.form['fname']
         last_name = request.form['lname']
         address = request.form['address']
@@ -325,43 +427,35 @@ def book():
         birth_date = f"{dob_year}-{dob_month}-{dob_day}"
         gender = request.form['gender']
 
-        with sqlite3.connect('database.db', timeout=10) as conn:
-            cur = conn.cursor()
-            try:
-                # Insert the booking details into the database
-                cur.execute('''INSERT INTO bookings 
-                               (user_id, room_id, first_name, last_name , a , address, booking_date, booking_time, birth_date, gender , phone)
-                               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?,?)''',
-                            (current_user.id, room_id, first_name, last_name ,user_email  ,address,booking_date, booking_time, 
-                              birth_date, gender , phone))
-                conn.commit()
-                flash('Booking successful', 'success')
-            except sqlite3.IntegrityError:
-                conn.rollback()
-                flash('Duplicate booking for this room at this time', 'error')
-            except Exception as e:
-                conn.rollback()
-                flash(f'Error occurred: {str(e)}', 'error')
+        # ล็อกฐานข้อมูลก่อนเช็ก เพื่อไม่ให้สองคนที่กดพร้อมกันจองซ้ำได้
+        cur.execute('BEGIN IMMEDIATE')
+        cur.execute('SELECT status FROM room WHERE id = ?', (room_id,))
+        room = cur.fetchone()
+        error = None
+        if room is None or room[0] != 'Available':
+            error = 'ห้องนี้ไม่ว่างแล้ว'
+        elif slot_taken(cur, room_id, booking_date, booking_time):
+            error = 'ห้องนี้ถูกจองในวันและเวลานี้แล้ว กรุณาเลือกเวลาอื่น'
 
-        return redirect(url_for('home'))
+        if error:
+            cur.execute('ROLLBACK')
+            flash(error, 'danger')
+            return redirect(url_for('room_detail', id=room_id))
 
-    # Display rooms for a GET request (if needed)
-    with sqlite3.connect('database.db') as conn:
-        cur = conn.cursor()
-        cur.execute('SELECT id, room_type, room_number FROM room')
-        rooms = cur.fetchall()
+        cur.execute('''INSERT INTO bookings
+                       (user_id, room_id, first_name, last_name, a, address, booking_date, booking_time, birth_date, gender, phone)
+                       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)''',
+                    (current_user.id, room_id, first_name, last_name, user_email, address,
+                     booking_date, booking_time, birth_date, gender, phone))
+        cur.execute('COMMIT')
+    finally:
+        conn.close()
 
-    return render_template('book.html', 
-                           rooms=rooms, 
-                           booking_date=booking_date, 
-                           booking_time=booking_time,
-                           user_email=user_email)
+    for key in ('room_id', 'booking_date', 'booking_time'):
+        session.pop(key, None)
 
-
-
-
-
-
+    flash('จองห้องสำเร็จ', 'success')
+    return redirect(url_for('bookings'))
 
 
 @app.route("/booking_infront", methods=['GET', 'POST'])
@@ -446,80 +540,61 @@ def bookings():
 @login_required
 def edit_booking(booking_id):
     conn = sqlite3.connect('database.db')
-    cur = conn.cursor()
+    try:
+        cur = conn.cursor()
 
-    # ดึงข้อมูลการจองที่ต้องการแก้ไข
-    cur.execute('SELECT * FROM bookings WHERE id = ?', (booking_id,))
-    booking = cur.fetchone()
+        # ดึงเฉพาะการจองของผู้ใช้ที่ล็อกอินอยู่
+        cur.execute('''SELECT bookings.id, bookings.room_id, bookings.booking_date, bookings.booking_time,
+                              room.room_type, room.room_number
+                       FROM bookings JOIN room ON bookings.room_id = room.id
+                       WHERE bookings.id = ? AND bookings.user_id = ?''', (booking_id, current_user.id))
+        row = cur.fetchone()
 
-    if booking is None:
-        flash('Booking not found', 'error')
-        return redirect(url_for('bookings'))
+        if row is None:
+            flash('ไม่พบการจองที่ต้องการแก้ไข', 'danger')
+            return redirect(url_for('bookings'))
 
-    # ดึงข้อมูลห้องที่เกี่ยวข้องกับการจอง
-    cur.execute('SELECT room_type, room_number FROM room WHERE id = ?', (booking[2],))
-    room = cur.fetchone()
+        booking = dict(zip(('id', 'room_id', 'booking_date', 'booking_time', 'room_type', 'room_number'), row))
 
-    if room is None:
-        flash('Room not found', 'error')
-        return redirect(url_for('bookings'))
+        if request.method == 'POST':
+            booking_date = parse_date(request.form.get('booking_date'))
+            booking_time = request.form.get('booking_time')
 
-    if request.method == 'POST':
-        # ดึงข้อมูลจากฟอร์ม
-        booking_date = request.form['booking_date']
-        booking_time = request.form['booking_time']
-        birth_date = request.form.get('birth_date')  # ใช้ get เพื่อให้ไม่เกิด KeyError ถ้าฟิลด์นี้ว่าง
-        gender = request.form.get('gender')
+            if not booking_date or booking_time not in TIME_SLOTS + [booking['booking_time']]:
+                flash('กรุณาเลือกวันที่และเวลาให้ถูกต้อง', 'danger')
+                return redirect(url_for('edit_booking', booking_id=booking_id))
 
-        # อัปเดตข้อมูลในตาราง bookings
-        cur.execute('''UPDATE bookings
-                       SET booking_date = ?, booking_time = ?, birth_date = ?, gender = ?
-                       WHERE id = ?''',
-                    (booking_date, booking_time, birth_date, gender, booking_id))
+            cur.execute('BEGIN IMMEDIATE')
+            if slot_taken(cur, booking['room_id'], booking_date, booking_time, booking_id):
+                flash('ห้องนี้ถูกจองในวันและเวลานี้แล้ว กรุณาเลือกเวลาอื่น', 'danger')
+                return redirect(url_for('edit_booking', booking_id=booking_id))
 
-        conn.commit()
+            cur.execute('UPDATE bookings SET booking_date = ?, booking_time = ? WHERE id = ?',
+                        (booking_date, booking_time, booking_id))
+            conn.commit()
+            flash('อัปเดตการจองสำเร็จแล้ว', 'success')
+            return redirect(url_for('bookings'))
+    finally:
         conn.close()
 
-        flash('อัปเดตการจองสำเร็จแล้ว', 'success')
-        return redirect(url_for('bookings'))
-
-    # จัดเก็บข้อมูลการจองและห้องในรูปแบบ dictionary
-    booking_dict = {
-        'id': booking[0],
-        'user_id': booking[1],
-        'room_id': booking[2],
-        'first_name': booking[3],
-        'last_name': booking[4],
-        'email': booking[5],
-        'address': booking[6],
-        'booking_date': booking[7],
-        'booking_time': booking[8],
-        'birth_date': booking[9],
-        'gender': booking[10],
-        'room_type': room[0],  # ดึง room_type จากห้อง
-        'room_number': room[1]  # ดึง room_number จากห้อง
-    }
-
-    conn.close()
-
-    return render_template('edit_booking.html', booking=booking_dict)
+    return render_template('edit_booking.html', booking=booking, time_slots=TIME_SLOTS)
 
 
-
-
-
-
-@app.route('/booking/delete/<int:booking_id>', methods=['GET','POST'])
+@app.route('/booking/delete/<int:booking_id>', methods=['POST'])
 @login_required
 def delete_booking(booking_id):
     conn = sqlite3.connect('database.db')
     cur = conn.cursor()
-    cur.execute("DELETE FROM bookings WHERE id = ?", (booking_id,))
-    conn.commit()
+    # ลบได้เฉพาะการจองของตัวเอง
+    cur.execute('SELECT 1 FROM bookings WHERE id = ? AND user_id = ?', (booking_id, current_user.id))
+    if cur.fetchone():
+        remove_booking(cur, booking_id)
+        conn.commit()
+        flash('ลบการจองเรียบร้อยแล้ว', 'success')
+    else:
+        flash('ไม่พบการจองที่ต้องการลบ', 'danger')
     conn.close()
-    flash('ลบการจองเรียบร้อยแล้ว')
     return redirect(url_for('bookings'))
-
 
 
 @app.route('/admin_dashboard', methods=['GET', 'POST'])
@@ -546,93 +621,68 @@ def admin_dashboard():
 
 
 @app.route('/admin/edit_booking/<int:booking_id>', methods=['GET', 'POST'])
-@login_required
+@admin_required
 def admin_edit_booking(booking_id):
-    if not current_user.is_admin:
-        return redirect(url_for('home'))
-
     conn = sqlite3.connect('database.db')
-    cur = conn.cursor()
+    try:
+        cur = conn.cursor()
+        cur.execute('''SELECT id, room_id, first_name, last_name, a, booking_date, booking_time, status
+                       FROM bookings WHERE id = ?''', (booking_id,))
+        row = cur.fetchone()
 
-    # Fetch booking data
-    cur.execute("SELECT * FROM bookings WHERE id = ?", (booking_id,))
-    booking = cur.fetchone()
+        if not row:
+            flash('ไม่พบการจองที่ต้องการแก้ไข', 'danger')
+            return redirect(url_for('admin_dashboard'))
 
-    # If booking not found, show error
-    if not booking:
-        flash('ไม่พบการจองที่ต้องการแก้ไข', 'danger')
-        return redirect(url_for('admin_dashboard'))
+        booking = dict(zip(('id', 'room_id', 'first_name', 'last_name', 'email',
+                            'booking_date', 'booking_time', 'status'), row))
+        cur.execute('SELECT id, room_type, room_number, status FROM room ORDER BY room_number')
+        rooms = cur.fetchall()
 
-    # Convert the booking data to a dictionary
-    booking_dict = {
-        'id': booking[0],
-        'user_id': booking[1],
-        'room_type': booking[2],
-        'room_number': booking[3],
-        'first_name': booking[4],
-        'last_name': booking[5],
-        'email': booking[6],
-        'address': booking[7],
-        'booking_date': booking[8],
-        'booking_time': booking[9],
-        'birth_date': booking[10],
-        'gender': booking[11],
-    }
+        if request.method == 'POST':
+            room_id = request.form.get('room_id', type=int)
+            booking_date = parse_date(request.form.get('booking_date'))
+            booking_time = request.form.get('booking_time')
+            status = request.form.get('status')
+            room_status = {room[0]: room[3] for room in rooms}
 
-    # Fetch user data based on user_id in booking
-    cur.execute("SELECT * FROM users WHERE id = ?", (booking[1],))
-    user = cur.fetchone()
+            cur.execute('BEGIN IMMEDIATE')
+            error = None
+            if (room_id not in room_status or not booking_date
+                    or booking_time not in TIME_SLOTS + [booking['booking_time']]
+                    or status not in ('available', 'booked')):
+                error = 'กรุณากรอกข้อมูลให้ถูกต้อง'
+            elif room_id != booking['room_id'] and room_status[room_id] != 'Available':
+                error = 'ห้องที่เลือกไม่ว่าง'
+            elif slot_taken(cur, room_id, booking_date, booking_time, booking_id):
+                error = 'ห้องนี้ถูกจองในวันและเวลานี้แล้ว'
 
-    if user:
-        user_dict = {
-            'username': user[1],
-            'email': user[4],
-            'card_ID': user[5],
-            'is_admin': user[3],
-        }
-    else:
-        flash('ไม่พบข้อมูลผู้ใช้', 'danger')
-        return redirect(url_for('admin_dashboard'))
+            if error:
+                flash(error, 'danger')
+                return redirect(url_for('admin_edit_booking', booking_id=booking_id))
 
-    # If POST request, update the booking information
-    if request.method == 'POST':
-        booking_date = request.form['booking_date']
-        room_type = request.form['room_type']
-        room_number = request.form['room_number']
-        status = request.form['status']
+            cur.execute('''UPDATE bookings SET room_id = ?, booking_date = ?, booking_time = ?, status = ?
+                           WHERE id = ?''', (room_id, booking_date, booking_time, status, booking_id))
+            if booking['status'] == 'booked':
+                release_room(cur, booking['room_id'])
+            if status == 'booked':
+                cur.execute("UPDATE room SET status = 'booked' WHERE id = ?", (room_id,))
+            conn.commit()
 
-        cur.execute("""
-            UPDATE bookings
-            SET booking_date = ?, room_type = ?, room_number = ?, status = ?
-            WHERE id = ?
-        """, (booking_date, room_type, room_number, status, booking_id))
-        
-        conn.commit()
+            flash('การจองได้รับการอัปเดตเรียบร้อยแล้ว', 'success')
+            return redirect(url_for('admin_dashboard'))
+    finally:
         conn.close()
 
-        flash('การจองได้รับการอัปเดตเรียบร้อยแล้ว', 'success')
-        return redirect(url_for('admin_dashboard'))
-
-    conn.close()
-
-    # Render the template with booking and user data
-    return render_template('admin_edit_booking.html', booking=booking_dict, user=user_dict)
+    return render_template('admin_edit_booking.html', booking=booking, rooms=rooms, time_slots=TIME_SLOTS)
 
 
-
-
-
-@app.route('/admin/delete_booking/<int:booking_id>', methods=['GET','POST'])
-@login_required
+@app.route('/admin/delete_booking/<int:booking_id>', methods=['POST'])
+@admin_required
 def admin_delete_booking(booking_id):
-    if not current_user.is_admin:
-        return redirect(url_for('home'))
-
     conn = sqlite3.connect('database.db')
     cur = conn.cursor()
-
-    # Delete the booking from the database
-    cur.execute("DELETE FROM bookings WHERE id = ?", (booking_id,))
+    remove_booking(cur, booking_id)
     conn.commit()
     conn.close()
 
@@ -661,15 +711,19 @@ def admin_edit_user(user_id):
     if request.method == 'POST':
         username = request.form['username']
         email = request.form['email']
-        card_ID = request.form['card_ID']
         is_admin = 1 if 'is_admin' in request.form else 0  
 
         conn = sqlite3.connect('database.db')
         cur = conn.cursor()
-        cur.execute("UPDATE users SET username = ?, email = ?, is_admin = ?, card_ID = ? WHERE id = ?",
-                    (username, email, is_admin,card_ID, user_id))
-        conn.commit()
-        conn.close()
+        try:
+            cur.execute("UPDATE users SET username = ?, email = ?, is_admin = ? WHERE id = ?",
+                        (username, email, is_admin, user_id))
+            conn.commit()
+        except sqlite3.IntegrityError:
+            flash('ชื่อผู้ใช้นี้มีอยู่แล้ว กรุณาเลือกชื่อผู้ใช้อื่น', 'danger')
+            return redirect(url_for('admin_dashboard'))
+        finally:
+            conn.close()
 
         flash('ข้อมูลผู้ใช้ถูกแก้ไขเรียบร้อยแล้ว', 'success')
         return redirect(url_for('admin_dashboard'))
@@ -677,7 +731,7 @@ def admin_edit_user(user_id):
     return render_template('admin_edit_user.html', user=user_data)
 
 
-@app.route('/admin/delete_user/<int:user_id>', methods=['GET','POST'])
+@app.route('/admin/delete_user/<int:user_id>', methods=['POST'])
 @login_required
 def admin_delete_user(user_id):
     if not current_user.is_admin:
@@ -709,13 +763,15 @@ def admin_add_room():
         status = request.form.get('status', 'Unavailable') 
         
         # การจัดการอัปโหลดรูปภาพ
-        image = request.files['image_url']
+        image = request.files.get('image_url')
         image_url = None
 
-        if image:
-            # บันทึกรูปภาพลงในโฟลเดอร์ที่กำหนด
-            image_url = f'static/images/{image.filename}'  
-            image.save(image_url)
+        if image and image.filename:
+            try:
+                image_url = save_room_image(image)
+            except ValueError as e:
+                flash(str(e), 'danger')
+                return redirect(url_for('admin_add_room'))
 
         # เพิ่มข้อมูลห้องในฐานข้อมูล
         conn = sqlite3.connect('database.db')
@@ -733,6 +789,7 @@ def admin_add_room():
 
 
 @app.route('/admin/edit_room/<int:room_id>', methods=['GET', 'POST'])
+@admin_required
 def admin_edit_room(room_id):
     conn = sqlite3.connect('database.db')
     cur = conn.cursor()
@@ -747,8 +804,12 @@ def admin_edit_room(room_id):
         if 'image_url' in request.files:
             image = request.files['image_url']
             if image and image.filename != '':
-                image_url = f'static/images/{image.filename}'
-                image.save(f'./{image_url}')  # Save the image file to the path
+                try:
+                    image_url = save_room_image(image)
+                except ValueError as e:
+                    conn.close()
+                    flash(str(e), 'danger')
+                    return redirect(url_for('admin_edit_room', room_id=room_id))
 
         if image_url:
             cur.execute('''
@@ -776,7 +837,8 @@ def admin_edit_room(room_id):
 
 
 
-@app.route('/admin/delete_room/<int:room_id>', methods=['GET'])
+@app.route('/admin/delete_room/<int:room_id>', methods=['POST'])
+@admin_required
 def admin_delete_room(room_id):
     conn = sqlite3.connect('database.db')
     cur = conn.cursor()

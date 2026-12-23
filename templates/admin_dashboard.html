@@ -108,12 +108,9 @@ endblock %} {% block content %}
                   class="text-indigo-600 hover:text-indigo-900 mr-4"
                   >Edit</a
                 >
-                <a
-                  href="{{ url_for('admin_delete_booking', booking_id=booking[0]) }}"
-                  class="text-red-600 hover:text-red-900"
-                  onclick="return confirm('คุณแน่ใจหรือไม่ที่จะลบการจองนี้?')"
-                  >Delete</a
-                >
+                <form action="{{ url_for('admin_delete_booking', booking_id=booking[0]) }}" method="POST" class="inline" onsubmit="return confirm('คุณแน่ใจหรือไม่ที่จะลบการจองนี้?')">
+                  <button type="submit" class="text-red-600 hover:text-red-900">Delete</button>
+                </form>
               </td>
             </tr>
             {% endfor %}
@@ -167,7 +164,7 @@ endblock %} {% block content %}
 
               <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                 <span
-                  class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full {{ 'bg-green-100 text-green-800' if user[3] else 'bg-gray-100 text-gray-800' }}"
+                  class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full {{ 'bg-green-100 text-green-800' if user[4] else 'bg-gray-100 text-gray-800' }}"
                 >
                   {{ "ผู้ดูแลระบบ" if user[4] else "ผู้ใช้ทั่วไป" }}
                 </span>
@@ -178,12 +175,9 @@ endblock %} {% block content %}
                   class="text-indigo-600 hover:text-indigo-900 mr-4"
                   >Edit</a
                 >
-                <a
-                  href="{{ url_for('admin_delete_user', user_id=user[0]) }}"
-                  class="text-red-600 hover:text-red-900"
-                  onclick="return confirm('คุณแน่ใจหรือไม่ที่จะลบผู้ใช้นี้?')"
-                  >Delete</a
-                >
+                <form action="{{ url_for('admin_delete_user', user_id=user[0]) }}" method="POST" class="inline" onsubmit="return confirm('คุณแน่ใจหรือไม่ที่จะลบผู้ใช้นี้?')">
+                  <button type="submit" class="text-red-600 hover:text-red-900">Delete</button>
+                </form>
               </td>
             </tr>
             {% endfor %}
@@ -251,7 +245,7 @@ endblock %} {% block content %}
               </td>
               <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                 <img
-                  src="{{ room[3] }}"
+                  src="{{ room[3] or 'static/img/kabap.png' }}"
                   alt="{{ room[3] }}"
                   class="w-16 h-16 object-cover rounded"
                 />
@@ -266,7 +260,7 @@ endblock %} {% block content %}
                     type="submit"
                     class="text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 rounded-lg px-4 py-2"
                   >
-                    {% if room[6]|int > 0 %} ยกเลิกการจอง {% else %} จอง {%
+                    {% if room[6] == 'Available' %} จอง {% else %} ยกเลิกการจอง {%
                     endif %}
                   </button>
                 </form>
@@ -278,12 +272,9 @@ endblock %} {% block content %}
                   class="text-indigo-600 hover:text-indigo-900 mr-4"
                   >Edit</a
                 >
-                <a
-                  href="{{ url_for('admin_delete_room', room_id=room[0]) }}"
-                  class="text-red-600 hover:text-red-900"
-                  onclick="return confirm('คุณแน่ใจหรือไม่ที่จะลบห้องนี้?')"
-                  >Dellete</a
-                >
+                <form action="{{ url_for('admin_delete_room', room_id=room[0]) }}" method="POST" class="inline" onsubmit="return confirm('คุณแน่ใจหรือไม่ที่จะลบห้องนี้?')">
+                  <button type="submit" class="text-red-600 hover:text-red-900">Delete</button>
+                </form>
               </td>
             </tr>
             {% endfor %}
