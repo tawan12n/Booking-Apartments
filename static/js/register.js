@@ -1,68 +1,28 @@
-const loginBth = document.querySelector("#login");
-const registerBth = document.querySelector("#register");
-const loginForm = document.querySelector(".login-form");
-const registerForm = document.querySelector(".register-form");
+// สลับระหว่าง Sign In กับ Sign Up โดยไม่ต้องโหลดหน้าใหม่
+const tabs = document.querySelectorAll("[data-tab]");
+const forms = document.querySelectorAll("[data-form]");
 
-// Toggle between Login and Register forms
-loginBth.addEventListener('click', () => {
-    loginBth.style.backgroundColor = "#21264D";
-    registerBth.style.backgroundColor = "rgba(255,255,255,0.2)";
-
-    loginForm.style.left = "50%";
-    registerForm.style.left = "-50%"; 
-
-    // Optional: control opacity
-    loginForm.style.opacity = 1;
-    registerForm.style.opacity = 0;
+tabs.forEach((tab) => {
+  tab.addEventListener("click", (event) => {
+    event.preventDefault();
+    tabs.forEach((t) => t.removeAttribute("aria-current"));
+    tab.setAttribute("aria-current", "true");
+    forms.forEach((form) => {
+      form.hidden = form.dataset.form !== tab.dataset.tab;
+    });
+    document.querySelectorAll(".auth-message").forEach((m) => m.remove());
+    document.title = `${tab.textContent} - KAB Apartment`;
+    history.replaceState(null, "", tab.href);
+  });
 });
 
-registerBth.addEventListener('click', () => {
-    loginBth.style.backgroundColor = "rgba(255,255,255,0.2)";
-    registerBth.style.backgroundColor = "#21264D";
-
-    loginForm.style.left = "150%";
-    registerForm.style.left = "50%";
-
-    // Optional: control opacity
-    loginForm.style.opacity = 0;
-    registerForm.style.opacity = 1;
+// แสดงหรือซ่อนรหัสผ่าน
+document.querySelectorAll("[data-toggle-password]").forEach((button) => {
+  button.addEventListener("click", () => {
+    const input = document.getElementById(button.dataset.togglePassword);
+    const show = input.type === "password";
+    input.type = show ? "text" : "password";
+    button.setAttribute("aria-label", show ? "Hide password" : "Show password");
+    button.firstElementChild.className = show ? "fa fa-eye-slash" : "fa fa-eye";
+  });
 });
-
-// View Password Toggle for Login
-const logInputField = document.getElementById('logPassword');
-const logInputIcon = document.getElementById('log-pass-icon');
-
-function myLogPassword() {
-    if (logInputField.type === "password") {
-        logInputField.type = "text";
-        logInputIcon.setAttribute("name", "eye-off-outline");
-    } else {
-        logInputField.type = "password";
-        logInputIcon.setAttribute("name", "eye-outline");
-    }
-}
-
-// View Password Toggle for Register
-const regInputField = document.getElementById('regPassword');
-const regInputIcon = document.getElementById('reg-pass-icon');
-
-function myRegPassword() {
-    if (regInputField.type === "password") {
-        regInputField.type = "text";
-        regInputIcon.setAttribute("name", "eye-off-outline");
-    } else {
-        regInputField.type = "password";
-        regInputIcon.setAttribute("name", "eye-outline");
-    }
-}
-
-// Change Icon based on input in login or register form
-function changIcon(value) {
-    if (value.length > 0) {
-        logInputIcon.setAttribute("name", "eye-outline");
-        regInputIcon.setAttribute("name", "eye-outline");
-    } else {
-        logInputIcon.setAttribute("name", "lock-closed-outline");
-        regInputIcon.setAttribute("name", "lock-closed-outline");
-    }
-}

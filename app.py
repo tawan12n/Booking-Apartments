@@ -298,7 +298,7 @@ def register():
         # Check if any fields are empty
         if not email or not username or not password:
             flash('All fields are required!', 'danger')
-            return redirect(url_for('register'))
+            return redirect(url_for('register', tab='signup'))
 
         hashed_password = generate_password_hash(password)
 
@@ -311,7 +311,7 @@ def register():
             existing_user = cur.fetchone()
             if existing_user:
                 flash('ชื่อผู้ใช้นี้มีอยู่แล้ว กรุณาเลือกชื่อผู้ใช้อื่น', 'danger')
-                return redirect(url_for('register'))
+                return redirect(url_for('register', tab='signup'))
 
             # Insert new user into the database
             cur.execute("INSERT INTO users (email, username, password) VALUES (?, ?, ?)", (email, username, hashed_password))
@@ -321,7 +321,7 @@ def register():
 
         except Exception as e:
             flash(f'การลงทะเบียนไม่สำเร็จ: {str(e)}', 'danger')
-            return redirect(url_for('register'))
+            return redirect(url_for('register', tab='signup'))
 
         finally:
             conn.close()

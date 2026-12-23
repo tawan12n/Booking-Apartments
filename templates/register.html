@@ -1,194 +1,89 @@
 <!DOCTYPE html>
+{% set signup = request.args.get('tab') == 'signup' %}
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta
-      name="viewport"
-      content="width=device-width, initial-scale=1, shrink-to-fit=no"
-    />
-    <title>Login and Register</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{{ 'Sign Up' if signup else 'Sign In' }} - KAB Apartment</title>
     <link
+      href="https://fonts.googleapis.com/css?family=Lora:400,700|Cabin:400,500,600,700&display=swap"
       rel="stylesheet"
-      href="../static/css/register-style.css"
-      type="text/css"
     />
+    <link rel="stylesheet" href="/static/css/font-awesome.min.css" />
+    <link rel="stylesheet" href="/static/css/register-style.css" />
   </head>
   <body>
-    <div class="form-container">
-        
-      <div class="form-col">
-        {% with messages = get_flashed_messages(with_categories=true) %} {% if
-        messages %}
-        <div class="flash-messages">
-          <ul>
-            {% for category, message in messages %}
-            <li class="{{ category }}">{{ message }}</li>
-            {% endfor %}
-          </ul>
-        </div>
-        {% endif %} {% endwith %}
+    <main class="auth">
+      <div class="auth-photo" role="img" aria-label="Loft room at KAB Apartment"></div>
 
-        <div class="btn-box">
-            
-          <button class="btn btn-1" id="login">Sign In</button>
-          <button class="btn btn-2" id="register">Sign Up</button>
+      <div class="auth-panel">
+        <div class="auth-top">
+          <a href="/"><img src="/static/img/logo Kab.png" alt="KAB Apartment" /></a>
+          <a href="/" class="auth-back"><i class="fa fa-angle-left"></i> Back to home</a>
         </div>
 
-        <!-- Login Form -->
-        <form class="form-box login-form" action="/login" method="POST">
-          <div class="form-title">
-            <span>Sign In</span>
+        <div class="auth-content">
+          {% for category, message in get_flashed_messages(with_categories=true) %}
+          <p class="auth-message {{ 'is-success' if category == 'success' else 'is-error' if category == 'danger' }}" role="status">
+            {{ message }}
+          </p>
+          {% endfor %}
+
+          <div class="auth-tabs">
+            <a href="/register" data-tab="login" {% if not signup %}aria-current="true"{% endif %}>Sign In</a>
+            <a href="/register?tab=signup" data-tab="signup" {% if signup %}aria-current="true"{% endif %}>Sign Up</a>
           </div>
-          <div class="form-inputs">
-            <div class="input-box">
-              <input
-                type="text"
-                class="inputs input-field"
-                name="username"
-                placeholder="Username"
-                required
-              />
-              <ion-icon name="person-outline" class="icon"></ion-icon>
-            </div>
-            <div class="input-box">
-              <input
-                type="password"
-                id="logPassword"
-                name="password"
-                class="inputs input-field"
-                placeholder="Password"
-                required
-              />
-              <ion-icon
-                name="lock-closed-outline"
-                class="icon"
-                id="log-pass-icon"
-                onclick="togglePassword()"
-              ></ion-icon>
-            </div>
-            <div class="forgot-pass">
-              <a href="#">Forgot Password?</a>
-            </div>
-            <div class="input-box">
-              <button type="submit" class="inputs submit-btn">
-                <span>Sign In</span>
-                <ion-icon name="arrow-forward-outline"></ion-icon>
-              </button>
-            </div>
-          </div>
-        </form>
-        
-        
 
-        <!-- Register Form -->
-        <form class="form-box register-form" action="/register" method="POST">
-          <div class="form-title">
-            <span>Sign Up</span>
-          </div>
-          <div class="form-inputs">
-            <div class="input-box">
-              <input
-                type="email"
-                class="inputs input-field"
-                name="email"
-                placeholder="Email"
-                required
-              />
+          <!-- Login Form -->
+          <form class="auth-form login-form" data-form="login" action="/login" method="POST" {% if signup %}hidden{% endif %}>
+            <h1>Welcome back</h1>
+            <p class="auth-intro">Sign in to book a room viewing or manage your bookings.</p>
 
-              <ion-icon name="mail-outline" class="icon"></ion-icon>
-            </div>
-            <div class="input-box">
-              <input
-                type="text"
-                class="inputs input-field"
-                name="username"
-                placeholder="Username"
-                required
-                pattern="^[a-zA-Z0-9_]{3,20}$"
-                title="Username must be 3-20 characters long and can include letters, numbers, and underscores."
-              />
+            <label for="logUsername">Username</label>
+            <input type="text" id="logUsername" name="username" autocomplete="username" required />
 
-              <ion-icon name="person-outline" class="icon"></ion-icon>
+            <label for="logPassword">Password</label>
+            <div class="auth-password">
+              <input type="password" id="logPassword" name="password" autocomplete="current-password" required />
+              <button type="button" data-toggle-password="logPassword" aria-label="Show password"><i class="fa fa-eye"></i></button>
             </div>
-            <div class="input-box">
-              <input
-                type="password"
-                oninput="changIcon(this.value)"
-                id="regPassword"
-                class="inputs input-field"
-                name="password"
-                placeholder="Password"
-                required
-              />
 
-              <ion-icon
-                name="lock-closed-outline"
-                class="icon"
-                id="reg-pass-icon"
-                onclick="myRegPassword()"
-              ></ion-icon>
-            </div>
-            <div class="remember-me">
-              <input type="checkbox" id="remember-me-check" />
-              <label for="remember-me-check">Remember me</label>
-            </div>
-            <div class="input-box">
-              <button class="inputs submit-btn">
-                <span>Sign Up</span>
-                <ion-icon name="arrow-forward-outline"></ion-icon>
-                
-              </button>
-            </div>
-            
-          </div>
-          
-        </form>
+            <button type="submit" class="auth-submit">Sign In</button>
+          </form>
 
+          <!-- Register Form -->
+          <form class="auth-form register-form" data-form="signup" action="/register" method="POST" {% if not signup %}hidden{% endif %}>
+            <h1>Create your account</h1>
+            <p class="auth-intro">Sign up to book a viewing for the room you like.</p>
+
+            <label for="regEmail">Email</label>
+            <input type="email" id="regEmail" name="email" autocomplete="email" required />
+
+            <label for="regUsername">Username</label>
+            <input
+              type="text"
+              id="regUsername"
+              name="username"
+              autocomplete="username"
+              required
+              pattern="[a-zA-Z0-9_]{3,20}"
+              title="3-20 letters, numbers or underscores"
+              aria-describedby="usernameHint"
+            />
+            <small id="usernameHint">3-20 letters, numbers or underscores</small>
+
+            <label for="regPassword">Password</label>
+            <div class="auth-password">
+              <input type="password" id="regPassword" name="password" autocomplete="new-password" required />
+              <button type="button" data-toggle-password="regPassword" aria-label="Show password"><i class="fa fa-eye"></i></button>
+            </div>
+
+            <button type="submit" class="auth-submit">Create Account</button>
+          </form>
+        </div>
       </div>
-      
-    </div>
-    <div class="input-box">
-        <button class="inputs submit-btn" onclick="window.location.href='/'">Back</button>
-      </div>
-    <script>
-      function goBack() {
-        window.history.back();
-      }
-    </script>
-    <script src="../static/js/register.js"></script>
-    <script
-      type="module"
-      src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.esm.js"
-    ></script>
-    <script
-      nomodule
-      src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.js"
-    ></script>
+    </main>
 
-    <script>
-      function togglePassword() {
-        const passwordInput = document.getElementById("logPassword");
-        const icon = document.getElementById("log-pass-icon");
-        if (passwordInput.type === "password") {
-          passwordInput.type = "text";
-          icon.name = "eye-outline";
-        } else {
-          passwordInput.type = "password";
-          icon.name = "lock-closed-outline";
-        }
-      }
-
-      function myRegPassword() {
-        const regPassword = document.getElementById("regPassword");
-        const regIcon = document.getElementById("reg-pass-icon");
-        if (regPassword.type === "password") {
-          regPassword.type = "text";
-          regIcon.name = "eye-outline";
-        } else {
-          regPassword.type = "password";
-          regIcon.name = "lock-closed-outline";
-        }
-      }
-    </script>
+    <script src="/static/js/register.js"></script>
   </body>
 </html>
