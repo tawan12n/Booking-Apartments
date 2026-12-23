@@ -1,0 +1,26 @@
+<!-- Header ที่ใช้ร่วมกันใน index.html, rooms.html และ room_detail.html -->
+<header class="site-header">
+  <div class="container site-header-inner">
+    <div class="canvas-open">
+      <i class="icon_menu"></i>
+    </div>
+    <a href="/" class="site-header-logo">
+      <img src="/static/img/logo Kab.png" alt="KAB Apartment" />
+    </a>
+    <nav class="site-header-nav">
+      <a href="/" {% if request.path == '/' %}class="active"{% endif %}>Home</a>
+      <a href="/rooms" {% if request.path.startswith('/room') %}class="active"{% endif %}>Rooms</a>
+      {% if session.get('user_id') %}
+      <a href="/bookings">My Booking</a>
+      {% endif %}
+    </nav>
+    <div class="site-header-actions">
+      {% if session.get('user_id') %}
+      <a href="/logout" class="login-button">Logout</a>
+      {% else %}
+      <a href="/register" class="login-button">Login</a>
+      {% endif %}
+      <a href="/rooms" class="bk-btn">Booking Now</a>
+    </div>
+  </div>
+</header>

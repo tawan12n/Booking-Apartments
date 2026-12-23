@@ -76,9 +76,6 @@
 
     <!-- Offcanvas Menu Section Begin -->
     <div class="offcanvas-menu-overlay"></div>
-    <div class="canvas-open">
-      <i class="icon_menu"></i>
-    </div>
     <div class="offcanvas-menu-wrapper">
       <div class="canvas-close">
         <i class="icon_close"></i>
@@ -90,7 +87,7 @@
       </div>
       <nav class="mainmenu mobile-menu">
         <ul>
-          <li class="active"><a href="/">Home</a></li>
+          <li class="active"><a href="/">Home</a></li>{% if session.get('user_id') %}<li><a href="/bookings">My Booking</a></li>{% endif %}
           <li>
             <a href="/rooms">Rooms</a>
             
@@ -112,46 +109,7 @@
     <!-- Offcanvas Menu Section End -->
 
     <!-- Header Section Begin -->
-    <header class="header-section">
-      <div class="container">
-        <div class="row align-items-center justify-content-between">
-          <div class="col-lg-3">
-            <div class="logo-container">
-              <div class="logo">
-                <a href="/">
-                  <img src="../static/img/logo Kab.png" alt="Logo" />
-                </a>
-              </div>
-            </div>
-          </div>
-          <div class="col-lg-9">
-            <div class="nav-menu d-flex justify-content-end">
-              <nav class="mainmenu">
-                <ul class="d-flex align-items-center">
-                  <li><a href="/rooms" class="bk-btn">Booking Now</a></li>
-                  {% if session.get('user_id') %}
-                  <li><a href="/bookings" class="bk-btn">My Booking</a></li>
-                  {% endif %}
-                </ul>
-              </nav>
-              <div class="nav-right ml-4">
-                {% if session.get('user_id') %}
-                <a href="/logout" class="login-button">
-                  <span>LOGOUT</span>
-                  <ion-icon name="log-out-outline"></ion-icon>
-                </a>
-                {% else %}
-                <a href="/register" class="login-button">
-                  <span>LOGIN</span>
-                  <ion-icon name="lock-open-outline"></ion-icon>
-                </a>
-                {% endif %}
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </header>
+    {% include '_header.html' %}
     <!-- Header End -->
 
     <!-- Hero Section Begin -->
